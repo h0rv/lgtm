@@ -148,9 +148,8 @@ impl ForgeProvider for GitHubProvider {
         let queries = [
             format!("{base} author:@me"),
             format!("{base} review-requested:@me"),
-            format!("{base} user-review-requested:@me"),
         ];
-        let [mine, any, direct] = thread::scope(|scope| {
+        let [mine, asked] = thread::scope(|scope| {
             queries
                 .map(|q| scope.spawn(move || self.search_pages(&q)))
                 .map(|handle| {
@@ -159,11 +158,7 @@ impl ForgeProvider for GitHubProvider {
                     })
                 })
         });
-        inbox_from([
-            (mine?, ReviewAsk::NotAsked),
-            (any?, ReviewAsk::Team),
-            (direct?, ReviewAsk::Direct),
-        ])
+        inbox_from([(mine?, ReviewAsk::NotAsked), (asked?, ReviewAsk::Team)])
     }
 
     fn detail(&self, key: &CrKey) -> Result<CrDetail, ForgeError> {
@@ -491,7 +486,7 @@ fragment pr on PullRequest {
   author { login }
   repository { name viewerPermission owner { login } }
   reviewRequests(first: 20) {
-    nodes { requestedReviewer { __typename ... on Team { combinedSlug } } }
+    nodes { requestedReviewer { __typename ... on Team { combinedSlug } ... on User { login } } }
   }
   commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 1) {
     checkRunCountsByState { state count }
@@ -606,6 +601,7 @@ struct GqlRequest {
 #[serde(rename_all = "camelCase")]
 struct GqlReviewer {
     combined_slug: Option<String>,
+    login: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -639,8 +635,8 @@ struct GqlCount {
     count: u32,
 }
 
-// Footgun: order matters; later searches overwrite earlier ones, so Direct must come last.
-fn inbox_from(searches: [(Vec<Page>, ReviewAsk); 3]) -> Result<Inbox, ForgeError> {
+// One review-requested search covers team and direct asks; a request naming the viewer makes it Direct.
+fn inbox_from(searches: [(Vec<Page>, ReviewAsk); 2]) -> Result<Inbox, ForgeError> {
     let mut viewer = None;
     let mut budget: Option<RateBudget> = None;
     let mut by_key: HashMap<CrKey, ChangeRequest> = HashMap::new();
@@ -666,6 +662,18 @@ fn inbox_from(searches: [(Vec<Page>, ReviewAsk); 3]) -> Result<Inbox, ForgeError
                 .filter(|n| !n.is_empty())
             {
                 let pr: GqlPr = serde_json::from_value(Value::Object(node))?;
+                let me = viewer.as_ref().map(Login::as_str);
+                let direct = pr.review_requests.nodes.iter().any(|r| {
+                    r.requested_reviewer
+                        .as_ref()
+                        .and_then(|r| r.login.as_deref())
+                        .is_some_and(|l| Some(l) == me)
+                });
+                let ask = if ask == ReviewAsk::Team && direct {
+                    ReviewAsk::Direct
+                } else {
+                    ask
+                };
                 let cr = change_request(pr, ask)?;
                 by_key.insert(cr.key.clone(), cr);
             }
@@ -797,7 +805,6 @@ mod tests {
         inbox_from([
             (page("mine"), ReviewAsk::NotAsked),
             (page("any"), ReviewAsk::Team),
-            (page("direct"), ReviewAsk::Direct),
         ])
         .unwrap_or_else(|e| unreachable!("{e}"))
     }

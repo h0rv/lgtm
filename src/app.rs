@@ -883,7 +883,7 @@ fn ensure(app: &mut App) -> Vec<Want> {
         match &app.preview {
             Some((key, since)) if key == &cr.key => {
                 if now.duration_since(*since) >= PREVIEW_AFTER {
-                    wants.extend(app.store.want_detail(&cr.key, &cr.head_sha, now));
+                    wants.extend(app.store.want_detail(&cr, app.sync.last_ok, now));
                 }
             }
             Some(_) | None => {
@@ -894,7 +894,7 @@ fn ensure(app: &mut App) -> Vec<Want> {
         return wants;
     }
     app.page.follow(&cr.key);
-    wants.extend(app.store.want_detail(&cr.key, &cr.head_sha, now));
+    wants.extend(app.store.want_detail(&cr, app.sync.last_ok, now));
     wants.extend(app.store.want_files(&cr.key, &cr.head_sha, now));
     if app.page.tab == PageTab::Overview && app.images_ready {
         let width = page_view::page_areas(app.page_body(), PageTab::Overview)
@@ -1820,6 +1820,33 @@ mod tests {
 
     fn key(c: char) -> Event {
         Event::Key(KeyEvent::new(KeyCode::Char(c), KeyModifiers::NONE))
+    }
+
+    #[test]
+    fn detail_should_stay_fresh_while_the_list_shows_no_change() {
+        let mut store = crate::page::Store::default();
+        let mut pr = cr("acme/api", 1, "main", "a");
+        pr.updated_at = at(0);
+        assert!(store.want_detail(&pr, None, at(10)).is_some());
+        if let Some(slot) = store.details.get_mut(&pr.key) {
+            slot.finish(pr.head_sha.clone(), Ok(CrDetail::default()), at(10), false);
+        }
+        assert!(
+            store.want_detail(&pr, None, at(200)).is_some(),
+            "stale with no newer list"
+        );
+        if let Some(slot) = store.details.get_mut(&pr.key) {
+            slot.finish(pr.head_sha.clone(), Ok(CrDetail::default()), at(10), false);
+        }
+        assert!(
+            store.want_detail(&pr, Some(at(190)), at(200)).is_none(),
+            "a list from 190s shows no edit since the fetch"
+        );
+        pr.updated_at = at(250);
+        assert!(
+            store.want_detail(&pr, Some(at(300)), at(400)).is_some(),
+            "edited after the fetch"
+        );
     }
 
     fn crs_in(app: &App, section: Section) -> Vec<(u64, bool)> {

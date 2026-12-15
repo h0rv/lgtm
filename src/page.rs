@@ -5,8 +5,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::diff::{self, Engine};
 use crate::domain::{
-    BranchName, ChangedFile, CommitSha, CrDetail, CrKey, DraftKind, RepoPath, Side, ThreadId,
-    Verdict,
+    BranchName, ChangeRequest, ChangedFile, CommitSha, CrDetail, CrKey, DraftKind, RepoPath, Side,
+    ThreadId, Verdict,
 };
 
 const FRESH_FOR: SignedDuration = SignedDuration::from_secs(120);
@@ -319,11 +319,24 @@ pub enum Want {
 }
 
 impl Store {
-    pub fn want_detail(&mut self, key: &CrKey, head: &CommitSha, now: Timestamp) -> Option<Want> {
-        let slot = self.details.entry(key.clone()).or_default();
-        slot.wants(head, now, Some(FRESH_FOR)).then(|| {
+    pub fn want_detail(
+        &mut self,
+        cr: &ChangeRequest,
+        synced_at: Option<Timestamp>,
+        now: Timestamp,
+    ) -> Option<Want> {
+        let slot = self.details.entry(cr.key.clone()).or_default();
+        if let (Some(at), Some(synced)) = (slot.fetched_at, synced_at)
+            && synced > at
+            && cr.updated_at <= at
+            && cr.checks.pending == 0
+            && slot.head.as_ref() == Some(&cr.head_sha)
+        {
+            slot.fetched_at = Some(synced);
+        }
+        slot.wants(&cr.head_sha, now, Some(FRESH_FOR)).then(|| {
             slot.start(now);
-            Want::Detail(key.clone(), head.clone())
+            Want::Detail(cr.key.clone(), cr.head_sha.clone())
         })
     }
 
