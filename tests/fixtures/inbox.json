@@ -1,0 +1,51 @@
+{
+  "data": {
+    "viewer": { "login": "me" },
+    "rateLimit": { "limit": 5000, "remaining": 4990, "resetAt": "2026-12-15T18:00:00Z" },
+    "direct": { "nodes": [
+      { "id": "PR_twenty", "number": 20, "title": "Add retries", "url": "https://github.com/acme/api/pull/20",
+        "isDraft": false, "updatedAt": "2026-12-15T10:00:00Z", "additions": 40, "deletions": 3, "changedFiles": 4,
+        "isCrossRepository": false, "baseRefName": "main", "headRefName": "retries",
+        "headRefOid": "1111111111111111111111111111111111111111", "mergeable": "MERGEABLE", "reviewDecision": null,
+        "author": { "login": "bob" }, "repository": { "name": "api", "owner": { "login": "acme" } },
+        "reviewRequests": { "nodes": [
+          { "requestedReviewer": { "__typename": "User" } },
+          { "requestedReviewer": { "__typename": "Team", "combinedSlug": "acme/backend" } } ] },
+        "commits": { "nodes": [ { "commit": { "statusCheckRollup": null } } ] } },
+      null
+    ] },
+    "any": { "nodes": [
+      { "id": "PR_twenty", "number": 20, "title": "Add retries", "url": "https://github.com/acme/api/pull/20",
+        "isDraft": false, "updatedAt": "2026-12-15T10:00:00Z", "additions": 40, "deletions": 3, "changedFiles": 4,
+        "isCrossRepository": false, "baseRefName": "main", "headRefName": "retries",
+        "headRefOid": "1111111111111111111111111111111111111111", "mergeable": "MERGEABLE", "reviewDecision": null,
+        "author": { "login": "bob" }, "repository": { "name": "api", "owner": { "login": "acme" } },
+        "reviewRequests": { "nodes": [
+          { "requestedReviewer": { "__typename": "User" } },
+          { "requestedReviewer": { "__typename": "Team", "combinedSlug": "acme/backend" } } ] },
+        "commits": { "nodes": [ { "commit": { "statusCheckRollup": null } } ] } },
+      { "id": "PR_thirty", "number": 30, "title": "Bump serde", "url": "https://github.com/acme/web/pull/30",
+        "isDraft": false, "updatedAt": "2026-12-14T09:00:00Z", "additions": 1, "deletions": 1, "changedFiles": 1,
+        "isCrossRepository": true, "baseRefName": "main", "headRefName": "deps/serde",
+        "headRefOid": "2222222222222222222222222222222222222222", "mergeable": "UNKNOWN", "reviewDecision": "REVIEW_REQUIRED",
+        "author": null, "repository": { "name": "web", "viewerPermission": null, "owner": { "login": "acme" } },
+        "reviewRequests": { "nodes": [ { "requestedReviewer": null } ] },
+        "commits": { "nodes": [] } },
+      {}
+    ] },
+    "mine": { "nodes": [
+      { "id": "PR_ten", "number": 10, "title": "Fix\tthe thing ", "url": "https://github.com/me/dots/pull/10",
+        "isDraft": false, "updatedAt": "2026-12-15T11:00:00Z", "additions": 5, "deletions": 2, "changedFiles": 1,
+        "isCrossRepository": false, "baseRefName": "main", "headRefName": "fix",
+        "headRefOid": "3333333333333333333333333333333333333333", "mergeable": "MERGEABLE", "reviewDecision": "APPROVED",
+        "author": { "login": "me" }, "repository": { "name": "dots", "viewerPermission": "ADMIN", "owner": { "login": "me" } },
+        "reviewRequests": { "nodes": [] },
+        "commits": { "nodes": [ { "commit": { "statusCheckRollup": { "contexts": {
+          "checkRunCountsByState": [
+            { "state": "SUCCESS", "count": 2 }, { "state": "COMPLETED", "count": 1 },
+            { "state": "FAILURE", "count": 1 }, { "state": "QUEUED", "count": 1 },
+            { "state": "IN_PROGRESS", "count": 0 }, { "state": "SKIPPED", "count": 1 } ],
+          "statusContextCountsByState": [ { "state": "PENDING", "count": 1 } ] } } } } ] } }
+    ] }
+  }
+}

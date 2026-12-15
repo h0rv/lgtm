@@ -1,0 +1,34 @@
+[graph]
+all-features = false
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = [
+  # Unmaintained, not vulnerable: syntect reads its bundled syntax dumps with bincode 1.
+  { id = "RUSTSEC-2025-0141", reason = "syntect needs bincode to load bundled syntaxes" },
+]
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "CDLA-Permissive-2.0",
+    "MPL-2.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+deny = [{ crate = "openssl-sys", reason = "rustls only" }]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

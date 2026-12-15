@@ -1,0 +1,58 @@
+[package]
+name = "lgtm"
+version = "0.1.0"
+edition = "2024"
+description = "A minimal, forge-agnostic pull request triage and review TUI"
+license = "MIT"
+publish = false
+repository = "https://github.com/h0rv/lgtm"
+
+[dependencies]
+ansi-to-tui = "9.0.0"
+crossterm = "0.29.0"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+jiff = { version = "1.1.1", features = ["serde"] }
+nucleo-matcher = "0.3.1"
+open = "5.4.5"
+pulldown-cmark = { version = "0.13.6", default-features = false }
+ratatui = "0.30.2"
+ratatui-image = { version = "12", default-features = false, features = ["crossterm"] }
+reqwest = { version = "0.13.5", features = ["blocking", "json", "gzip"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+syntect = { version = "5.3.0", default-features = false, features = ["parsing", "regex-fancy", "dump-load"] }
+tempfile = "3.27.0"
+thiserror = "2.0.21"
+toml = "1.2.3"
+two-face = { version = "0.5.3", default-features = false, features = ["syntect-fancy"] }
+unicode-width = "0.2"
+wildmatch = "2.7.0"
+
+[dev-dependencies]
+proptest = "1.12.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unused_must_use = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+wildcard_enum_match_arm = "deny"
+arithmetic_side_effects = "warn"
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+dbg_macro = "deny"
+todo = "deny"
+print_stdout = "warn"
+module_name_repetitions = "allow"
