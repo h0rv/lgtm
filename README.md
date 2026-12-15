@@ -8,12 +8,17 @@ lgtm sorts the open PRs that involve you into what needs your review, what needs
 
 ## Install
 
-Download a binary for macOS or Linux from [Releases](https://github.com/h0rv/lgtm/releases), or:
+```sh
+brew install h0rv/tap/lgtm
+```
+
+Or download the binary for your Mac or Linux machine into `~/.local/bin`:
 
 ```sh
-nix run github:h0rv/lgtm
-cargo install --git https://github.com/h0rv/lgtm
+curl -fsSL https://raw.githubusercontent.com/h0rv/lgtm/main/install.sh | sh
 ```
+
+The binaries are also on the [Releases](https://github.com/h0rv/lgtm/releases) page. With Nix or Cargo: `nix run github:h0rv/lgtm` or `cargo install --git https://github.com/h0rv/lgtm`.
 
 lgtm reads a token from `$GH_TOKEN`, then `$GITHUB_TOKEN`, then `gh auth token`.
 
@@ -52,4 +57,4 @@ cargo test
 vhs docs/demo.tape          # rerecord the GIF and screenshots
 ```
 
-Pushing a `v*` tag builds release binaries.
+Pushing a `v*` tag builds release binaries. Then `scripts/formula.sh vX.Y.Z` prints the Homebrew formula for [h0rv/homebrew-tap](https://github.com/h0rv/homebrew-tap).
