@@ -1,6 +1,7 @@
 mod app;
 mod cache;
 mod config;
+mod demo;
 mod diff;
 mod domain;
 mod editor;
@@ -49,6 +50,7 @@ lgtm: pull request triage and review
 
 usage: lgtm            open the dashboard
        lgtm --print    sync, then print the inbox as tab-separated lines
+       lgtm --demo     try it on made-up pull requests, no token needed
        lgtm --version
 
 config: $XDG_CONFIG_HOME/lgtm/config.toml (default ~/.config/lgtm/config.toml)
@@ -81,21 +83,27 @@ fn main() -> ExitCode {
 fn run() -> Result<(), MainError> {
     let started = Instant::now();
     let arg = std::env::args().nth(1);
+    let demo = arg.as_deref() == Some("--demo");
     match arg.as_deref() {
-        None => {}
+        None | Some("--demo") => {}
         Some("--print") => return print_inbox(),
         Some("-h" | "--help") => return write_out(USAGE),
         Some("-V" | "--version") => return write_out(concat!("lgtm ", env!("CARGO_PKG_VERSION"))),
         Some(other) => return Err(MainError::Usage(other.to_owned())),
     }
 
-    let paths = Paths::from_env()?;
-    let config = Config::load(&paths.config)?;
+    let mut paths = Paths::from_env()?;
+    let config = if demo {
+        paths.cache_db = std::env::temp_dir().join(format!("lgtm-demo-{}.db", std::process::id()));
+        Config::default()
+    } else {
+        Config::load(&paths.config)?
+    };
     let mut cache = Cache::open(&paths.cache_db)?;
     let snapshot = cache.load().unwrap_or(None);
     let mut app_drafts = std::collections::HashMap::new();
     let forge = Arc::new(LazyForge {
-        api: config.github_api.clone(),
+        api: (!demo).then(|| config.github_api.clone()),
         cell: OnceLock::new(),
     });
 
@@ -128,6 +136,10 @@ fn run() -> Result<(), MainError> {
     let result = event_loop(&mut terminal, &mut app, &mut cache, &rt, &rx, started);
     execute!(io::stdout(), DisableMouseCapture, DisableFocusChange)?;
     ratatui::restore();
+    if demo {
+        drop(cache);
+        let _ = std::fs::remove_file(&paths.cache_db);
+    }
     result
 }
 
@@ -135,19 +147,23 @@ fn run() -> Result<(), MainError> {
 // which would triple the time to the first frame.
 #[derive(Debug)]
 struct LazyForge {
-    api: String,
+    /// `None` runs the demo.
+    api: Option<String>,
     cell: OnceLock<Result<Arc<dyn ForgeProvider>, String>>,
 }
 
 impl LazyForge {
     fn get(&self) -> Result<Arc<dyn ForgeProvider>, String> {
         self.cell
-            .get_or_init(|| provider(&self.api).map_err(|e| e.to_string()))
+            .get_or_init(|| provider(self.api.as_deref()).map_err(|e| e.to_string()))
             .clone()
     }
 }
 
-fn provider(api: &str) -> Result<Arc<dyn ForgeProvider>, ForgeError> {
+fn provider(api: Option<&str>) -> Result<Arc<dyn ForgeProvider>, ForgeError> {
+    let Some(api) = api else {
+        return Ok(Arc::new(demo::DemoForge::new(Timestamp::now())?));
+    };
     let token = github::token_from_env()?;
     Ok(Arc::new(GitHubProvider::new(api, &token)?))
 }
@@ -190,7 +206,12 @@ fn event_loop(
                 }
             }
         }
-        let events = next_events(rx, app.busy(), &mut last_tick)?;
+        let tick = if app.preview_pending() {
+            Duration::from_millis(250)
+        } else {
+            Duration::from_secs(1)
+        };
+        let events = next_events(rx, app.busy(), tick, &mut last_tick)?;
         dirty = !events.is_empty();
         for event in events {
             app.now = Timestamp::now();
@@ -202,6 +223,7 @@ fn event_loop(
 fn next_events(
     rx: &Receiver<Event>,
     busy: bool,
+    tick: Duration,
     last_tick: &mut Instant,
 ) -> io::Result<Vec<Event>> {
     let wait = if busy {
@@ -217,7 +239,7 @@ fn next_events(
         }
     }
     events.extend(rx.try_iter());
-    if last_tick.elapsed() >= Duration::from_secs(1) {
+    if last_tick.elapsed() >= tick {
         *last_tick = Instant::now();
         events.push(Event::Tick);
     }
@@ -683,7 +705,7 @@ fn write_out(text: &str) -> Result<(), MainError> {
 fn print_inbox() -> Result<(), MainError> {
     let paths = Paths::from_env()?;
     let config = Config::load(&paths.config)?;
-    let inbox = provider(&config.github_api)?.list_open()?;
+    let inbox = provider(Some(&config.github_api))?.list_open()?;
     let mut cache = Cache::open(&paths.cache_db)?;
     cache.save(&Snapshot {
         viewer: inbox.viewer.clone(),

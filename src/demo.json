@@ -1,0 +1,563 @@
+{
+ "anchor": "2026-01-01T12:00:00Z",
+ "viewer": "you",
+ "crs": [
+  {
+   "key": {
+    "forge": "git_hub",
+    "repo": {
+     "owner": "acme",
+     "name": "api"
+    },
+    "number": 482
+   },
+   "forge_id": "PR_demo482",
+   "title": "Retry webhook deliveries with exponential backoff",
+   "author": "mara",
+   "url": "https://github.com/acme/api/pull/482",
+   "draft": false,
+   "cross_repo": false,
+   "can_merge": true,
+   "base_ref": "main",
+   "head_ref": "webhook-retries",
+   "head_sha": "1e21e21e21e21e21e21e21e21e21e21e21e21e21",
+   "review": "ReviewRequired",
+   "checks": {
+    "passed": 6,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 1
+   },
+   "mergeable": "Clean",
+   "ask": "Direct",
+   "teams": [],
+   "size": {
+    "additions": 64,
+    "deletions": 9,
+    "files": 3
+   },
+   "updated_at": "2026-01-01T11:48:00Z"
+  },
+  {
+   "key": {
+    "forge": "git_hub",
+    "repo": {
+     "owner": "acme",
+     "name": "web"
+    },
+    "number": 1290
+   },
+   "forge_id": "PR_demo1290",
+   "title": "Move settings to a single page with sections",
+   "author": "jules",
+   "url": "https://github.com/acme/web/pull/1290",
+   "draft": false,
+   "cross_repo": false,
+   "can_merge": true,
+   "base_ref": "main",
+   "head_ref": "settings-page",
+   "head_sha": "50a50a50a50a50a50a50a50a50a50a50a50a50a5",
+   "review": "ReviewRequired",
+   "checks": {
+    "passed": 4,
+    "failed": 0,
+    "pending": 2,
+    "skipped": 0
+   },
+   "mergeable": "Clean",
+   "ask": "Team",
+   "teams": [
+    "acme/frontend"
+   ],
+   "size": {
+    "additions": 310,
+    "deletions": 188,
+    "files": 14
+   },
+   "updated_at": "2026-01-01T11:15:00Z"
+  },
+  {
+   "key": {
+    "forge": "git_hub",
+    "repo": {
+     "owner": "acme",
+     "name": "infra"
+    },
+    "number": 77
+   },
+   "forge_id": "PR_demo77",
+   "title": "Pin the base image and rebuild weekly",
+   "author": "sam",
+   "url": "https://github.com/acme/infra/pull/77",
+   "draft": false,
+   "cross_repo": false,
+   "can_merge": true,
+   "base_ref": "main",
+   "head_ref": "pin-base-image",
+   "head_sha": "4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d",
+   "review": "ReviewRequired",
+   "checks": {
+    "passed": 3,
+    "failed": 1,
+    "pending": 0,
+    "skipped": 0
+   },
+   "mergeable": "Clean",
+   "ask": "Direct",
+   "teams": [],
+   "size": {
+    "additions": 18,
+    "deletions": 4,
+    "files": 2
+   },
+   "updated_at": "2026-01-01T09:00:00Z"
+  },
+  {
+   "key": {
+    "forge": "git_hub",
+    "repo": {
+     "owner": "acme",
+     "name": "api"
+    },
+    "number": 479
+   },
+   "forge_id": "PR_demo479",
+   "title": "Add request ids to every log line",
+   "author": "you",
+   "url": "https://github.com/acme/api/pull/479",
+   "draft": false,
+   "cross_repo": false,
+   "can_merge": true,
+   "base_ref": "main",
+   "head_ref": "request-ids",
+   "head_sha": "1df1df1df1df1df1df1df1df1df1df1df1df1df1",
+   "review": "Approved",
+   "checks": {
+    "passed": 7,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+   },
+   "mergeable": "Clean",
+   "ask": "NotAsked",
+   "teams": [],
+   "size": {
+    "additions": 41,
+    "deletions": 12,
+    "files": 5
+   },
+   "updated_at": "2026-01-01T11:30:00Z"
+  },
+  {
+   "key": {
+    "forge": "git_hub",
+    "repo": {
+     "owner": "acme",
+     "name": "api"
+    },
+    "number": 471
+   },
+   "forge_id": "PR_demo471",
+   "title": "Drop the legacy v1 export endpoint",
+   "author": "you",
+   "url": "https://github.com/acme/api/pull/471",
+   "draft": false,
+   "cross_repo": false,
+   "can_merge": true,
+   "base_ref": "main",
+   "head_ref": "drop-v1-export",
+   "head_sha": "1d71d71d71d71d71d71d71d71d71d71d71d71d71",
+   "review": "ChangesRequested",
+   "checks": {
+    "passed": 7,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+   },
+   "mergeable": "Clean",
+   "ask": "NotAsked",
+   "teams": [],
+   "size": {
+    "additions": 12,
+    "deletions": 340,
+    "files": 6
+   },
+   "updated_at": "2025-12-31T10:00:00Z"
+  },
+  {
+   "key": {
+    "forge": "git_hub",
+    "repo": {
+     "owner": "acme",
+     "name": "web"
+    },
+    "number": 1284
+   },
+   "forge_id": "PR_demo1284",
+   "title": "Lazy load the chart bundle",
+   "author": "you",
+   "url": "https://github.com/acme/web/pull/1284",
+   "draft": false,
+   "cross_repo": false,
+   "can_merge": true,
+   "base_ref": "main",
+   "head_ref": "lazy-charts",
+   "head_sha": "5045045045045045045045045045045045045045",
+   "review": "ReviewRequired",
+   "checks": {
+    "passed": 5,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+   },
+   "mergeable": "Conflicting",
+   "ask": "NotAsked",
+   "teams": [],
+   "size": {
+    "additions": 22,
+    "deletions": 8,
+    "files": 3
+   },
+   "updated_at": "2025-12-30T10:00:00Z"
+  },
+  {
+   "key": {
+    "forge": "git_hub",
+    "repo": {
+     "owner": "tools",
+     "name": "cli"
+    },
+    "number": 33
+   },
+   "forge_id": "PR_demo33",
+   "title": "Shell completions for fish and zsh",
+   "author": "you",
+   "url": "https://github.com/tools/cli/pull/33",
+   "draft": true,
+   "cross_repo": false,
+   "can_merge": true,
+   "base_ref": "main",
+   "head_ref": "completions",
+   "head_sha": "2121212121212121212121212121212121212121",
+   "review": "NotRequired",
+   "checks": {
+    "passed": 0,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0
+   },
+   "mergeable": "Clean",
+   "ask": "NotAsked",
+   "teams": [],
+   "size": {
+    "additions": 120,
+    "deletions": 0,
+    "files": 4
+   },
+   "updated_at": "2025-12-26T12:00:00Z"
+  }
+ ],
+ "details": [
+  {
+   "number": 482,
+   "detail": {
+    "id": "PR_demo482",
+    "viewed": {},
+    "images": [],
+    "body": "Webhook deliveries fail for good on the first timeout today, so a receiver that restarts for ten seconds loses events.\n\nThis retries timeouts and 5xx responses up to six times with exponential backoff. 4xx responses stay final.\n\n- `deliver` takes a `Clock`, so the tests run without sleeping.\n- The README documents the schedule and the idempotency header.\n\nCloses #460.",
+    "comments": [
+     {
+      "author": "ci-bot",
+      "body": "Preview deployed to https://pr-482.preview.acme.dev",
+      "created_at": "2026-01-01T11:49:00Z"
+     }
+    ],
+    "reviews": [
+     {
+      "author": "lee",
+      "state": "Commented",
+      "body": "Looks good overall, one question on the cap.",
+      "submitted_at": "2026-01-01T11:52:00Z"
+     }
+    ],
+    "threads": [
+     {
+      "id": "T_1",
+      "path": "src/webhook.rs",
+      "line": 29,
+      "side": "New",
+      "resolved": false,
+      "outdated": false,
+      "comments": [
+       {
+        "author": "lee",
+        "body": "Should this have jitter? Six receivers that fail together will retry together.",
+        "created_at": "2026-01-01T11:51:00Z"
+       },
+       {
+        "author": "mara",
+        "body": "Good call. I'll add full jitter in a follow up so this stays small.",
+        "created_at": "2026-01-01T11:55:00Z"
+       }
+      ]
+     },
+     {
+      "id": "T_2",
+      "path": "src/webhook.rs",
+      "line": 6,
+      "side": "New",
+      "resolved": true,
+      "outdated": false,
+      "comments": [
+       {
+        "author": "lee",
+        "body": "Is six attempts enough for a deploy window?",
+        "created_at": "2026-01-01T11:30:00Z"
+       },
+       {
+        "author": "mara",
+        "body": "About 31s in total, which covers our p99 restart.",
+        "created_at": "2026-01-01T11:32:00Z"
+       }
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "name": "build",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "test (ubuntu)",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "test (macos)",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "clippy",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "fmt",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "docs",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "deploy preview",
+      "state": "Skip",
+      "url": "https://github.com/acme/api/actions"
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "src/webhook.rs",
+     "old_path": null,
+     "status": "Modified",
+     "additions": 20,
+     "deletions": 2,
+     "blob": null,
+     "patch": "@@ -1,12 +1,30 @@\n use std::time::Duration;\n \n+use crate::clock::Clock;\n use crate::http::{Client, Response};\n \n+const MAX_ATTEMPTS: u32 = 6;\n+const BASE_DELAY: Duration = Duration::from_millis(500);\n+\n pub struct Delivery {\n     pub url: String,\n     pub body: Vec<u8>,\n }\n \n-pub fn deliver(client: &Client, delivery: &Delivery) -> Result<Response, Error> {\n-    client.post(&delivery.url, &delivery.body)\n+pub fn deliver(client: &Client, clock: &dyn Clock, delivery: &Delivery) -> Result<Response, Error> {\n+    let mut attempt = 0;\n+    loop {\n+        match client.post(&delivery.url, &delivery.body) {\n+            Ok(response) if response.status().is_server_error() && attempt < MAX_ATTEMPTS => {}\n+            Ok(response) => return Ok(response),\n+            Err(e) if e.is_timeout() && attempt < MAX_ATTEMPTS => {}\n+            Err(e) => return Err(e.into()),\n+        }\n+        clock.sleep(backoff(attempt));\n+        attempt += 1;\n+    }\n+}\n+\n+fn backoff(attempt: u32) -> Duration {\n+    BASE_DELAY * 2_u32.pow(attempt)\n }\n"
+    },
+    {
+     "path": "src/webhook/tests.rs",
+     "old_path": null,
+     "status": "Added",
+     "additions": 22,
+     "deletions": 0,
+     "blob": null,
+     "patch": "@@ -0,0 +1,22 @@\n+use super::*;\n+use crate::clock::FakeClock;\n+use crate::http::FakeClient;\n+\n+#[test]\n+fn deliver_should_retry_server_errors() {\n+    let client = FakeClient::new([503, 503, 200]);\n+    let clock = FakeClock::default();\n+    let delivery = Delivery { url: \"https://example.com/hook\".into(), body: vec![] };\n+\n+    let response = deliver(&client, &clock, &delivery).unwrap();\n+\n+    assert_eq!(response.status(), 200);\n+    assert_eq!(clock.slept(), [500, 1000].map(Duration::from_millis));\n+}\n+\n+#[test]\n+fn deliver_should_not_retry_client_errors() {\n+    let client = FakeClient::new([404]);\n+    let response = deliver(&client, &FakeClock::default(), &Delivery::default()).unwrap();\n+    assert_eq!(response.status(), 404);\n+}\n"
+    },
+    {
+     "path": "README.md",
+     "old_path": null,
+     "status": "Modified",
+     "additions": 8,
+     "deletions": 0,
+     "blob": null,
+     "patch": "@@ -12,6 +12,14 @@ Webhooks are signed with the secret from the dashboard.\n \n Verify the `X-Acme-Signature` header before you trust a payload.\n \n+## Retries\n+\n+A delivery that times out or gets a 5xx response is retried up to six\n+times, waiting 0.5s, 1s, 2s, 4s, 8s and 16s. A 4xx response is final.\n+\n+Deliveries can arrive more than once, so make your handler idempotent:\n+use the `X-Acme-Delivery` header as the key.\n+\n ## Events\n \n | Event | When |\n"
+    }
+   ]
+  },
+  {
+   "number": 1290,
+   "detail": {
+    "id": "PR_demo1290",
+    "viewed": {},
+    "images": [],
+    "body": "Settings were spread over five pages. This puts them on one page with a sticky section list, so people stop asking where the API keys went.\n\nScreenshots are in the preview deploy.",
+    "comments": [],
+    "reviews": [],
+    "threads": [],
+    "checks": [
+     {
+      "name": "build",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "lint",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "unit",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "typecheck",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "e2e (chrome)",
+      "state": "Pending",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "e2e (firefox)",
+      "state": "Pending",
+      "url": "https://github.com/acme/api/actions"
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "src/settings/Page.tsx",
+     "old_path": null,
+     "status": "Added",
+     "additions": 3,
+     "deletions": 0,
+     "blob": null,
+     "patch": "@@ -0,0 +1,3 @@\n+export function SettingsPage() {\n+  return <Sections />;\n+}\n"
+    }
+   ]
+  },
+  {
+   "number": 77,
+   "detail": {
+    "id": "PR_demo77",
+    "viewed": {},
+    "images": [],
+    "body": "Builds broke twice this month when the upstream image changed under us. This pins it by digest and adds a weekly job that bumps the pin in a PR.",
+    "comments": [
+     {
+      "author": "sam",
+      "body": "The scan failure is a known CVE in the old curl; the new pin fixes it once the weekly job runs.",
+      "created_at": "2026-01-01T09:10:00Z"
+     }
+    ],
+    "reviews": [],
+    "threads": [],
+    "checks": [
+     {
+      "name": "build",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "lint",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "push",
+      "state": "Pass",
+      "url": "https://github.com/acme/api/actions"
+     },
+     {
+      "name": "image scan",
+      "state": "Fail",
+      "url": "https://github.com/acme/api/actions"
+     }
+    ]
+   },
+   "files": [
+    {
+     "path": "Dockerfile",
+     "old_path": null,
+     "status": "Modified",
+     "additions": 1,
+     "deletions": 1,
+     "blob": null,
+     "patch": "@@ -1,2 +1,2 @@\n-FROM debian:bookworm-slim\n+FROM debian:bookworm-slim@sha256:3d5e8b0c1f2a\n RUN apt-get update\n"
+    }
+   ]
+  },
+  {
+   "number": 479,
+   "detail": {
+    "id": "PR_demo479",
+    "viewed": {},
+    "images": [],
+    "body": "",
+    "comments": [],
+    "reviews": [],
+    "threads": [],
+    "checks": []
+   },
+   "files": []
+  },
+  {
+   "number": 471,
+   "detail": {
+    "id": "PR_demo471",
+    "viewed": {},
+    "images": [],
+    "body": "Nobody should be using v1 export anymore. This removes the endpoint and its tests.",
+    "comments": [],
+    "reviews": [
+     {
+      "author": "lee",
+      "state": "ChangesRequested",
+      "body": "Two customers still call v1 weekly. Can we email them first and land this next sprint?",
+      "submitted_at": "2025-12-31T11:00:00Z"
+     }
+    ],
+    "threads": [],
+    "checks": []
+   },
+   "files": []
+  },
+  {
+   "number": 1284,
+   "detail": {
+    "id": "PR_demo1284",
+    "viewed": {},
+    "images": [],
+    "body": "",
+    "comments": [],
+    "reviews": [],
+    "threads": [],
+    "checks": []
+   },
+   "files": []
+  },
+  {
+   "number": 33,
+   "detail": {
+    "id": "PR_demo33",
+    "viewed": {},
+    "images": [],
+    "body": "",
+    "comments": [],
+    "reviews": [],
+    "threads": [],
+    "checks": []
+   },
+   "files": []
+  }
+ ]
+}

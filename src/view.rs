@@ -479,7 +479,7 @@ const OVERVIEW_HINTS: &[(&str, &str)] = &[
 const CHECKS_HINTS: &[(&str, &str)] = &[
     ("j/k", "move"),
     ("enter", "open check"),
-    ("tab", "files"),
+    ("tab", "overview"),
     ("J/K", "next/prev PR"),
     ("esc", "back"),
 ];
@@ -487,6 +487,7 @@ const FILES_HINTS: &[(&str, &str)] = &[
     ("j/k", "move"),
     ("v", "select"),
     ("c", "comment"),
+    ("m", "viewed"),
     ("n", "note"),
     ("S", "submit"),
     ("[/]", "file"),
@@ -854,10 +855,13 @@ const HELP: &[(&str, &str)] = &[
     ("Space", "select (header: fold)"),
     ("a", "select everything shown"),
     ("A", "approve selection or cursor"),
+    ("M", "merge, or join the merge queue"),
+    ("p", "show, hide the preview"),
+    ("{ }", "scroll the preview"),
     ("/", "filter, Esc clears"),
     ("Esc", "clear selection, then filter"),
     ("r", "refresh"),
-    ("z", "compact / comfy"),
+    ("z", "cards / compact rows"),
     ("q", "quit"),
 ];
 

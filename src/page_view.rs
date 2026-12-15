@@ -759,8 +759,9 @@ pub fn files_body(app: &App, cr: &ChangeRequest, width: u16) -> Body {
     }
     body.note(
         format!(
-            "{} files · {}{} · m marks viewed · enter folds",
+            "{} file{} · {}{} · m marks viewed · enter folds",
             files.len(),
+            if files.len() == 1 { "" } else { "s" },
             app.page.engine.label(),
             if app.page.split { " split" } else { "" }
         ),

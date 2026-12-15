@@ -585,6 +585,17 @@ impl App {
         }
     }
 
+    #[must_use]
+    pub fn preview_pending(&self) -> bool {
+        self.preview.as_ref().is_some_and(|(key, _)| {
+            !self
+                .store
+                .details
+                .get(key)
+                .is_some_and(|r| r.in_flight || r.fetched_at.is_some())
+        })
+    }
+
     /// True while a worker may send an event soon, so the loop polls faster.
     #[must_use]
     pub fn busy(&self) -> bool {
