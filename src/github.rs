@@ -51,6 +51,13 @@ pub struct GitHubProvider {
     plain: Client,
 }
 
+fn graphql_url(api_url: &str) -> String {
+    match api_url.strip_suffix("/v3") {
+        Some(enterprise) => format!("{enterprise}/graphql"),
+        None => format!("{api_url}/graphql"),
+    }
+}
+
 impl GitHubProvider {
     pub fn new(api_url: &str, token: &str) -> Result<Self, ForgeError> {
         let mut headers = HeaderMap::new();
@@ -69,10 +76,7 @@ impl GitHubProvider {
             .default_headers(headers)
             .timeout(Duration::from_secs(30))
             .build()?;
-        let graphql_url = match api_url.strip_suffix("/v3") {
-            Some(enterprise) => format!("{enterprise}/graphql"),
-            None => format!("{api_url}/graphql"),
-        };
+        let graphql_url = graphql_url(api_url);
         Ok(Self {
             client,
             graphql_url,
@@ -912,10 +916,13 @@ mod tests {
 
     #[test]
     fn graphql_url_should_handle_enterprise() {
-        let gh = GitHubProvider::new("https://ghe.example.com/api/v3", "t");
         assert_eq!(
-            gh.map(|g| g.graphql_url).ok().as_deref(),
-            Some("https://ghe.example.com/api/graphql")
+            graphql_url("https://ghe.example.com/api/v3"),
+            "https://ghe.example.com/api/graphql"
+        );
+        assert_eq!(
+            graphql_url("https://api.github.com"),
+            "https://api.github.com/graphql"
         );
     }
 }

@@ -277,7 +277,11 @@ fn status_line(app: &App, cr: &ChangeRequest, what: &str) -> Option<Line<'static
 enum Entry<'a> {
     Comment(&'a Comment),
     Review(&'a crate::domain::Review),
+    Thread(&'a ReviewThread),
 }
+
+const DESCRIPTION_OVER: usize = 16;
+const DESCRIPTION_TO: usize = 10;
 
 fn overview(app: &App, cr: &ChangeRequest, cols: u16) -> Body {
     let width = usize::from(cols);
@@ -309,17 +313,41 @@ fn overview(app: &App, cr: &ChangeRequest, cols: u16) -> Body {
                 .and_then(|r| r.value.as_ref())
                 .map(|s| s.rows)
         };
-        let rendered = markdown::render_with(&detail.body, width, &rows);
+        let mut rendered = markdown::render_with(&detail.body, width, &rows);
+        let total = rendered.lines.len();
+        let fold = !app.page.expanded && total > DESCRIPTION_OVER;
+        if fold {
+            rendered.lines.truncate(DESCRIPTION_TO);
+        }
         let offset = lines.len();
         images.extend(
             rendered
                 .images
                 .into_iter()
+                .filter(|(line, _)| !fold || *line < DESCRIPTION_TO)
                 .map(|(line, index)| (offset.saturating_add(line), key(index))),
         );
         lines.extend(rendered.lines);
+        if fold {
+            lines.push(Line::raw(""));
+            lines.push(Line::styled(
+                format!(
+                    "… {} more lines · e expands",
+                    total.saturating_sub(DESCRIPTION_TO)
+                ),
+                dim(),
+            ));
+        }
     }
-    open_threads(app, detail, width, &mut lines);
+    activity(app, detail, width, &mut lines);
+    Body {
+        lines,
+        images,
+        ..Body::default()
+    }
+}
+
+fn activity(app: &App, detail: &CrDetail, width: usize, lines: &mut Vec<Line<'static>>) {
     let mut entries: Vec<(jiff::Timestamp, Entry<'_>)> = detail
         .comments
         .iter()
@@ -333,9 +361,16 @@ fn overview(app: &App, cr: &ChangeRequest, cols: u16) -> Body {
             );
         worth.then_some((r.submitted_at?, Entry::Review(r)))
     }));
-    entries.sort_by_key(|(t, _)| *t);
+    entries.extend(detail.threads.iter().filter_map(|t| {
+        let last = t.comments.iter().map(|c| c.created_at).max()?;
+        Some((last, Entry::Thread(t)))
+    }));
+    entries.sort_by_key(|(t, _)| std::cmp::Reverse(*t));
     lines.push(Line::raw(""));
-    lines.push(rule(&format!("Conversation · {}", entries.len()), width));
+    lines.push(rule(
+        &format!("Activity · newest first · {}", entries.len()),
+        width,
+    ));
     if entries.is_empty() {
         lines.push(Line::raw(""));
         lines.push(Line::from(Span::styled("No comments yet.", dim())));
@@ -345,6 +380,10 @@ fn overview(app: &App, cr: &ChangeRequest, cols: u16) -> Body {
         let (author, body, badge) = match entry {
             Entry::Comment(c) => (c.author.as_ref(), c.body.as_str(), None),
             Entry::Review(r) => (r.author.as_ref(), r.body.as_str(), Some(r.state)),
+            Entry::Thread(t) => {
+                lines.extend(thread_entry(app, t, width));
+                continue;
+            }
         };
         let mut head = vec![
             Span::styled(
@@ -371,11 +410,6 @@ fn overview(app: &App, cr: &ChangeRequest, cols: u16) -> Body {
         }
         lines.push(Line::from(head));
         lines.extend(card(body, width, app.page.expanded));
-    }
-    Body {
-        lines,
-        images,
-        ..Body::default()
     }
 }
 
@@ -407,72 +441,49 @@ fn card(body: &str, width: usize, expanded: bool) -> Vec<Line<'static>> {
     out
 }
 
-fn open_threads(app: &App, detail: &CrDetail, width: usize, lines: &mut Vec<Line<'static>>) {
-    let open: Vec<&ReviewThread> = detail.threads.iter().filter(|t| !t.resolved).collect();
-    if open.is_empty() {
-        return;
+fn thread_entry(app: &App, t: &ReviewThread, width: usize) -> Vec<Line<'static>> {
+    let place = t.line.map_or_else(
+        || t.path.as_str().to_owned(),
+        |l| format!("{}:{l}", t.path.as_str()),
+    );
+    let author = |c: &Comment| c.author.as_ref().map_or("ghost", |a| a.as_str()).to_owned();
+    let ago = |c: &Comment| {
+        format!(
+            " · {} ago",
+            short_duration(app.now.duration_since(c.created_at))
+        )
+    };
+    if t.resolved {
+        let who = t.comments.first().map_or_else(String::new, author);
+        return vec![Line::styled(
+            truncate(&format!("✓ resolved thread on {place} · {who}"), width),
+            dim(),
+        )];
     }
-    lines.push(Line::raw(""));
-    lines.push(rule(&format!("Open threads · {}", open.len()), width));
-    for t in open {
-        let Some(first) = t.comments.first() else {
-            continue;
-        };
-        lines.push(Line::raw(""));
-        let place = t.line.map_or_else(
-            || t.path.as_str().to_owned(),
-            |l| format!("{}:{l}", t.path.as_str()),
-        );
-        let mut head = vec![
-            Span::styled("◆ ", Style::new().fg(Color::Yellow)),
-            Span::styled(place, Style::new().fg(Color::Cyan)),
-            Span::styled(" · ", dim()),
-            Span::styled(
-                first
-                    .author
-                    .as_ref()
-                    .map_or("ghost", |a| a.as_str())
-                    .to_owned(),
-                Style::new().add_modifier(Modifier::BOLD),
-            ),
-            Span::styled(
-                format!(
-                    " · {} ago",
-                    short_duration(app.now.duration_since(first.created_at))
-                ),
-                dim(),
-            ),
-        ];
-        let replies = t.comments.len().saturating_sub(1);
-        if replies > 0 {
-            head.push(Span::styled(
-                format!(
-                    " · {replies} {}",
-                    if replies == 1 { "reply" } else { "replies" }
-                ),
-                dim(),
-            ));
-        }
-        if t.outdated {
-            head.push(Span::styled(" · outdated", dim()));
-        }
-        lines.extend(wrap_prefixed(
-            &head,
-            width,
-            &[],
-            &[Span::raw("  ")],
-            Wrap::Words,
-        ));
-        let mut body = card(&first.body, width, false);
-        if body.len() > 3 {
-            body.truncate(3);
-            body.push(Line::from(vec![
-                Span::styled("│ ", dim()),
-                Span::styled("… the rest is on Files (3)", dim()),
-            ]));
-        }
-        lines.extend(body);
+    let mut head = vec![
+        Span::styled("◆ ", Style::new().fg(Color::Yellow)),
+        Span::styled(place, Style::new().fg(Color::Cyan)),
+    ];
+    if t.outdated {
+        head.push(Span::styled(" · outdated", dim()));
     }
+    let mut lines = wrap_prefixed(&head, width, &[], &[Span::raw("  ")], Wrap::Chars);
+    for (i, c) in t.comments.iter().enumerate() {
+        let (lead, name) = if i == 0 { ("", "") } else { ("  ", "↳ ") };
+        lines.push(Line::from(vec![
+            Span::styled("│ ", dim()),
+            Span::raw(lead),
+            Span::styled(name, Style::new().fg(Color::Yellow)),
+            Span::styled(author(c), Style::new().add_modifier(Modifier::BOLD)),
+            Span::styled(ago(c), dim()),
+        ]));
+        for line in card(&c.body, width.saturating_sub(lead.len()), app.page.expanded) {
+            let mut spans = vec![Span::raw(lead)];
+            spans.extend(line.spans);
+            lines.push(Line::from(spans));
+        }
+    }
+    lines
 }
 
 fn check_glyph(state: CheckState) -> Span<'static> {
@@ -484,6 +495,35 @@ fn check_glyph(state: CheckState) -> Span<'static> {
     }
 }
 
+const CHECK_GROUPS: [(CheckState, &str, Color); 4] = [
+    (CheckState::Fail, "Failing", Color::Red),
+    (CheckState::Pending, "Running", Color::Yellow),
+    (CheckState::Pass, "Passed", Color::Green),
+    (CheckState::Skip, "Skipped", Color::DarkGray),
+];
+
+const CHECKS_TOP: usize = 2;
+
+#[must_use]
+pub fn check_line(detail: &CrDetail, index: usize) -> usize {
+    let checks = sorted_checks(detail);
+    let mut line = CHECKS_TOP;
+    let mut seen = 0_usize;
+    for (state, _, _) in CHECK_GROUPS {
+        let n = checks.iter().filter(|c| c.state == state).count();
+        if n == 0 {
+            continue;
+        }
+        line = line.saturating_add(1);
+        if index < seen.saturating_add(n) {
+            return line.saturating_add(index.saturating_sub(seen));
+        }
+        seen = seen.saturating_add(n);
+        line = line.saturating_add(n).saturating_add(1);
+    }
+    line
+}
+
 fn checks(app: &App, cr: &ChangeRequest, width: usize) -> Vec<Line<'static>> {
     let Some(detail) = current_detail(app, cr) else {
         return status_line(app, cr, "checks").into_iter().collect();
@@ -492,11 +532,36 @@ fn checks(app: &App, cr: &ChangeRequest, width: usize) -> Vec<Line<'static>> {
     if checks.is_empty() {
         return vec![Line::from(Span::styled("No checks reported.", dim()))];
     }
-    checks
+    let count = |state| checks.iter().filter(|c| c.state == state).count();
+    let summary: Vec<String> = CHECK_GROUPS
         .iter()
-        .enumerate()
-        .map(|(i, c)| {
-            let selected = i == app.page.check;
+        .filter(|(s, _, _)| count(*s) > 0)
+        .map(|(s, name, _)| format!("{} {}", count(*s), name.to_lowercase()))
+        .collect();
+    let mut lines = vec![
+        Line::styled(
+            format!(
+                "{} checks · {} · enter opens the run",
+                checks.len(),
+                summary.join(" · ")
+            ),
+            dim(),
+        ),
+        Line::raw(""),
+    ];
+    let mut index = 0_usize;
+    for (state, name, color) in CHECK_GROUPS {
+        let group: Vec<&&Check> = checks.iter().filter(|c| c.state == state).collect();
+        if group.is_empty() {
+            continue;
+        }
+        lines.push(Line::from(vec![
+            Span::styled(name, Style::new().fg(color).add_modifier(Modifier::BOLD)),
+            Span::styled(format!(" · {}", group.len()), dim()),
+        ]));
+        for c in group {
+            let selected = index == app.page.check;
+            index = index.saturating_add(1);
             let bar = if selected {
                 Span::styled("▌", Style::new().fg(Color::Blue))
             } else {
@@ -504,21 +569,23 @@ fn checks(app: &App, cr: &ChangeRequest, width: usize) -> Vec<Line<'static>> {
             };
             let link = if c.url.is_some() { " ↗" } else { "" };
             let name = truncate(&c.name, width.saturating_sub(6));
-            let style = if selected {
-                Style::new().add_modifier(Modifier::BOLD)
-            } else {
-                Style::new()
+            let style = match (selected, state) {
+                (true, _) => Style::new().add_modifier(Modifier::BOLD),
+                (false, CheckState::Pass | CheckState::Skip) => dim(),
+                (false, CheckState::Fail | CheckState::Pending) => Style::new(),
             };
-            Line::from(vec![
+            lines.push(Line::from(vec![
                 bar,
                 Span::raw(" "),
                 check_glyph(c.state),
                 Span::raw(" "),
                 Span::styled(name, style),
                 Span::styled(link, dim()),
-            ])
-        })
-        .collect()
+            ]));
+        }
+        lines.push(Line::raw(""));
+    }
+    lines
 }
 
 fn status_glyph(status: FileStatus) -> Span<'static> {

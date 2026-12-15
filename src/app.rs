@@ -1394,8 +1394,11 @@ fn move_page(app: &mut App, cr: &ChangeRequest, by: usize, forward: bool) {
     let body = page_view::page_areas(app.page_body(), app.page.tab).body;
     let height = usize::from(body.height);
     if app.page.tab == PageTab::Checks {
-        let count = page_view::current_detail(app, cr).map_or(0, |d| d.checks.len());
-        app.page.check = if forward {
+        let Some(detail) = page_view::current_detail(app, cr) else {
+            return;
+        };
+        let count = detail.checks.len();
+        let check = if forward {
             app.page
                 .check
                 .saturating_add(by)
@@ -1403,7 +1406,10 @@ fn move_page(app: &mut App, cr: &ChangeRequest, by: usize, forward: bool) {
         } else {
             app.page.check.saturating_sub(by)
         };
-        app.page.scroll = fit_scroll(app.page.scroll, app.page.check, &vec![1; count], height);
+        let line = page_view::check_line(detail, check);
+        let total = page_view::check_line(detail, count).saturating_add(1);
+        app.page.check = check;
+        app.page.scroll = fit_scroll(app.page.scroll, line, &vec![1; total], height);
         return;
     }
     let total = page_view::body_lines(app, cr, body).len();

@@ -470,7 +470,7 @@ const MERGE_HINTS: &[(&str, &str)] = &[("y", "merge"), ("n", "cancel")];
 const HELP_HINTS: &[(&str, &str)] = &[("any key", "close")];
 const OVERVIEW_HINTS: &[(&str, &str)] = &[
     ("j/k", "scroll"),
-    ("tab", "checks/files"),
+    ("tab", "next view"),
     ("e", "expand"),
     ("J/K", "next/prev PR"),
     ("o", "GitHub"),
